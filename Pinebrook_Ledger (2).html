@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pine Brook · Urban Dwell Atlanta</title>
+<style>
+  :root{
+    --navy:#0B0B0B; --navy-2:#171717; --gold:#D4AF37; --gold-soft:#B8963A;
+    --cream:#F5F3EE; --paper:#FFFFFF; --ink:#000000; --ink-soft:#2C2F33;
+    --line:#E2DCD0;
+    --red-bg:#FCE8E8; --red-txt:#A6342A;
+    --green-bg:#E8F6EC; --green-txt:#1E7E34;
+    --amber-bg:#FEF6E0; --amber-txt:#8A6313;
+    --gray-bg:#EFEFEC; --gray-txt:#3A3A3A;
+    --serif: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; background:var(--cream); color:var(--ink); font-family:var(--sans);
+    font-variant-numeric: tabular-nums; overflow-x:hidden;
+  }
+  header.masthead{
+    background:linear-gradient(180deg,var(--navy) 0%, var(--navy-2) 100%);
+    color:#fff; padding:36px 28px 28px;
+    border-bottom:3px solid var(--gold);
+  }
+  .wordmark{
+    font-family:var(--serif); font-size:13px; letter-spacing:4px; text-transform:uppercase;
+    color:var(--gold-soft); margin:0 0 10px;
+  }
+  h1{
+    font-family:var(--serif); font-weight:400; font-size:clamp(28px,4vw,42px);
+    margin:0 0 6px; letter-spacing:0.5px;
+  }
+  .subtitle{ color:#C7CDD6; font-size:14px; margin:0; }
+  .badge-row{ display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
+  .badge{
+    font-size:11px; letter-spacing:0.5px; text-transform:uppercase; padding:5px 11px;
+    border:1px solid rgba(201,168,76,0.5); border-radius:3px; color:var(--gold-soft);
+  }
+
+  .kpi-strip{
+    display:grid; grid-template-columns:repeat(6,1fr); gap:1px;
+    background:var(--line); margin:0; border-bottom:1px solid var(--line);
+  }
+  .kpi{ background:var(--paper); padding:18px 16px; }
+  .kpi.lead{ background:var(--navy); }
+  .kpi-label{ font-size:10px; letter-spacing:0.8px; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px; }
+  .kpi.lead .kpi-label{ color:var(--gold-soft); }
+  .kpi-value{ font-family:var(--serif); font-size:22px; color:var(--ink); }
+  .kpi.lead .kpi-value{ color:#fff; }
+  .kpi-value.green{ color:var(--green-txt); }
+  .kpi-value.red{ color:var(--red-txt); }
+
+  nav.tabs{
+    display:flex; gap:2px; background:var(--paper); padding:0 28px;
+    border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5;
+    overflow-x:auto; -webkit-overflow-scrolling:touch;
+  }
+  nav.tabs button{
+    font-family:var(--sans); font-size:13px; letter-spacing:0.3px; font-weight:600;
+    color:var(--ink-soft); background:none; border:none; padding:16px 18px;
+    cursor:pointer; border-bottom:3px solid transparent; white-space:nowrap; min-height:48px;
+  }
+  nav.tabs button.active{ color:var(--navy); border-bottom-color:var(--gold); }
+  nav.tabs button:hover{ color:var(--navy); }
+  .pdf-btn{
+    margin-left:auto; align-self:center; font-family:var(--sans); font-size:12px; font-weight:700;
+    letter-spacing:0.3px; color:var(--navy); background:none; border:1px solid var(--gold);
+    border-radius:3px; padding:9px 14px; cursor:pointer; white-space:nowrap; min-height:36px;
+  }
+  .pdf-btn:hover{ background:var(--gold); color:#fff; }
+
+  main{ padding:24px 28px 60px; max-width:1280px; margin:0 auto; }
+  .panel{ display:none; }
+  .panel.active{ display:block; }
+
+  .note{
+    font-size:12.5px; color:var(--ink-soft); background:var(--paper); border:1px solid var(--line);
+    border-left:3px solid var(--gold); padding:10px 14px; border-radius:2px; margin-bottom:18px;
+  }
+
+  .section-band{
+    background:var(--navy); color:#fff; font-family:var(--serif); font-size:14px;
+    padding:9px 14px; margin-top:18px; display:flex; justify-content:space-between; align-items:center;
+    cursor:pointer; border-radius:3px 3px 0 0;
+  }
+  .section-band .sub{ font-family:var(--sans); font-size:11.5px; color:var(--gold-soft); font-weight:600; }
+  .section-band .chev{ transition:transform .15s; color:var(--gold-soft); }
+  .section-band.collapsed .chev{ transform:rotate(-90deg); }
+
+  table.budget{ width:100%; border-collapse:collapse; background:var(--paper); min-width:920px; }
+  .table-scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; border-radius:0 0 3px 3px; }
+  table.budget th{
+    font-size:10.5px; text-transform:uppercase; letter-spacing:0.4px; color:var(--ink-soft);
+    text-align:left; padding:8px 10px; border-bottom:2px solid var(--line); background:#F2F0EA;
+  }
+  table.budget th.num{ text-align:right; }
+  table.budget td{ padding:8px 10px; border-bottom:1px solid var(--line); font-size:13px; vertical-align:middle; }
+  table.budget td.num{ text-align:right; font-variant-numeric:tabular-nums; }
+  table.budget tr.hidden{ display:none; }
+  table.budget tr:hover td{ background:#FBFAF7; }
+  .code{ font-size:11px; color:var(--ink-soft); }
+  .desc{ color:var(--ink-soft); font-size:12px; }
+
+  input.cell-input{
+    width:88px; text-align:right; border:1px solid var(--line); border-radius:3px;
+    padding:5px 7px; font-size:13px; font-family:var(--sans); color:#1d4ed8;
+    font-variant-numeric: tabular-nums; background:#fbfbff;
+  }
+  input.cell-input:focus{ outline:none; border-color:var(--gold); background:#fff; }
+
+  .pill{
+    display:inline-block; padding:3px 9px; border-radius:20px; font-size:11px; font-weight:700;
+    letter-spacing:0.2px;
+  }
+  .pill.not-started{ background:var(--gray-bg); color:var(--gray-txt); }
+  .pill.in-progress{ background:var(--amber-bg); color:var(--amber-txt); }
+  .pill.complete{ background:var(--green-bg); color:var(--green-txt); }
+  .pill.over{ background:var(--red-bg); color:var(--red-txt); }
+
+  .bar-wrap{ width:70px; height:6px; background:#ECE9E1; border-radius:4px; overflow:hidden; display:inline-block; vertical-align:middle; margin-left:8px;}
+  .bar-fill{ height:100%; background:var(--gold); }
+
+  tfoot td{ font-weight:700; background:var(--navy); color:#fff; padding:10px; font-size:13px; }
+  tfoot td.num{ text-align:right; }
+
+  .ledger-toolbar{ display:flex; justify-content:flex-end; margin-bottom:12px; }
+  button.add-btn{
+    background:var(--navy); color:#fff; border:none; padding:9px 16px; border-radius:3px;
+    font-size:12.5px; font-weight:600; cursor:pointer; letter-spacing:0.2px; min-height:44px;
+  }
+  button.add-btn:hover{ background:var(--navy-2); }
+  button.del-btn{ background:none; border:none; color:var(--red-txt); cursor:pointer; font-size:12px; min-height:36px; padding:6px 8px; }
+
+  input.txt{
+    border:1px solid var(--line); border-radius:3px; padding:6px 8px; font-size:13px;
+    font-family:var(--sans); width:100%; color:var(--ink);
+  }
+  input.txt:focus{ outline:none; border-color:var(--gold); }
+
+  .invoice-card{
+    background:var(--paper); border:1px solid var(--line); border-radius:4px; padding:28px; max-width:760px;
+  }
+  .invoice-head{ display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid var(--navy); padding-bottom:16px; margin-bottom:20px; }
+  .invoice-head .who{ font-family:var(--serif); font-size:20px; color:var(--navy); }
+  .invoice-head .num{ text-align:right; font-size:12px; color:var(--ink-soft); }
+  .invoice-head .num strong{ color:var(--navy); font-size:14px; display:block; }
+  .info-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px 24px; margin-bottom:24px; font-size:13px; }
+  .info-grid .k{ color:var(--ink-soft); font-size:11px; text-transform:uppercase; letter-spacing:0.4px; margin-bottom:2px;}
+  table.sov{ width:100%; border-collapse:collapse; margin-bottom:18px; }
+  table.sov th{ font-size:10.5px; text-transform:uppercase; color:var(--ink-soft); text-align:right; padding:8px 6px; border-bottom:2px solid var(--line); }
+  table.sov th:first-child{ text-align:left; }
+  table.sov td{ padding:10px 6px; text-align:right; border-bottom:1px solid var(--line); font-size:13px; }
+  table.sov td:first-child{ text-align:left; }
+  .total-due{ display:flex; justify-content:space-between; align-items:center; background:var(--navy); color:#fff; padding:16px 20px; border-radius:3px; margin-top:6px; }
+  .total-due .lbl{ font-family:var(--serif); font-size:15px; }
+  .total-due .amt{ font-family:var(--serif); font-size:24px; color:var(--gold-soft); }
+
+  footer{ text-align:center; padding:26px 20px; font-size:11.5px; color:#FFFFFF; background:#000000; letter-spacing:0.3px; }
+
+  #lock-screen{
+    position:fixed; inset:0; z-index:999; background:radial-gradient(circle at 50% 20%, #1a1a1a 0%, #0B0B0B 60%);
+    display:flex; align-items:center; justify-content:center; padding:24px;
+  }
+  .lock-card{
+    width:100%; max-width:380px; background:#111111; border:1px solid #2D2D2D;
+    border-top:3px solid var(--gold); border-radius:4px; padding:36px 32px; text-align:center;
+  }
+  .lock-card .wordmark{ color:var(--gold-soft); margin-bottom:14px; }
+  .lock-card h2{ font-family:var(--serif); color:#F5F3EE; font-weight:400; font-size:24px; margin:0 0 6px; letter-spacing:0.5px; }
+  .lock-card p.sub{ color:#9A9A93; font-size:12.5px; margin:0 0 26px; }
+  .lock-card input{
+    width:100%; padding:13px 14px; font-size:16px; font-family:var(--sans);
+    background:#1A1A1A; border:1px solid #333; color:#F5F3EE; border-radius:3px;
+    text-align:center; letter-spacing:2px; margin-bottom:14px;
+  }
+  .lock-card input:focus{ outline:none; border-color:var(--gold); }
+  .lock-card input::placeholder{ color:#666; letter-spacing:0.5px; }
+  .lock-card button{
+    width:100%; padding:13px; background:var(--gold); color:#0B0B0B; border:none;
+    border-radius:3px; font-size:13px; font-weight:700; letter-spacing:0.8px; text-transform:uppercase;
+    cursor:pointer; min-height:48px;
+  }
+  .lock-card button:hover{ background:var(--gold-soft); }
+  .lock-error{ color:#D9645A; font-size:12px; margin-top:12px; min-height:16px; }
+  .lock-card.shake{ animation:shake 0.4s; }
+  @keyframes shake{
+    0%,100%{ transform:translateX(0); }
+    20%,60%{ transform:translateX(-8px); }
+    40%,80%{ transform:translateX(8px); }
+  }
+  #app{ display:none; }
+
+  @media(max-width:900px){
+    .kpi-strip{ grid-template-columns:repeat(3,1fr); }
+    .info-grid{ grid-template-columns:1fr; }
+    table.budget{ min-width:0; }
+    table.budget thead{ display:none; }
+    table.budget, table.budget tbody, table.budget tr, table.budget td{ display:block; width:100%; }
+    table.budget tr{ border-bottom:2px solid var(--line); padding:8px 0; }
+    table.budget td{ border:none; padding:4px 10px; display:flex; justify-content:space-between; align-items:center; }
+    table.budget td.num{ justify-content:space-between; }
+    table.budget td::before{ content:attr(data-label); font-size:10px; text-transform:uppercase; color:var(--ink-soft); }
+  }
+  @media(max-width:600px){
+    input.cell-input, input.txt{ font-size:16px; }
+    header.masthead{ padding:22px 16px 18px; }
+    .wordmark{ font-size:11px; letter-spacing:3px; }
+    h1{ font-size:24px; }
+    .subtitle{ font-size:12.5px; }
+    .badge-row{ gap:6px; }
+    .badge{ font-size:10px; padding:4px 9px; }
+    .kpi-strip{ grid-template-columns:repeat(2,1fr); }
+    .kpi{ padding:14px 12px; }
+    .kpi-value{ font-size:18px; }
+    nav.tabs{ padding:0 12px; }
+    nav.tabs button{ padding:14px 14px; font-size:12.5px; }
+    main{ padding:16px 12px 50px; }
+    .section-band{ padding:10px 12px; font-size:13px; }
+    table.budget td{ font-size:12.5px; }
+    .invoice-card{ padding:18px; }
+    .invoice-head .who{ font-size:17px; }
+    table.sov{ font-size:11.5px; }
+    table.sov th, table.sov td{ padding:7px 4px; }
+    .total-due{ flex-direction:column; align-items:flex-start; gap:6px; padding:14px 16px; }
+    .total-due .amt{ font-size:20px; }
+  }
+
+  .print-only{ display:none; }
+  .print-meta{ display:none; }
+
+  @media print{
+    *{ -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; color-adjust:exact !important; }
+    body{ background:#fff; }
+    #lock-screen{ display:none !important; }
+    nav.tabs{ display:none !important; }
+    .ledger-toolbar, .add-btn, .del-btn{ display:none !important; }
+    .panel{ display:block !important; }
+    .panel#panel-payments, .panel#panel-invoice{ page-break-before:always; }
+    .print-only{ display:block; font-family:var(--serif); font-size:18px; color:var(--navy); margin:18px 0 10px; border-bottom:2px solid var(--gold); padding-bottom:6px; }
+    .print-meta{ display:block; text-align:right; font-size:10px; color:#888; padding:0 0 8px; }
+    header.masthead{ padding:20px 24px 16px; }
+    .kpi-strip{ break-inside:avoid; }
+    .section-band{ break-inside:avoid; }
+    table.budget{ min-width:0 !important; font-size:10.5px; }
+    .table-scroll{ overflow-x:visible !important; }
+    table.budget, table.budget thead, table.budget tbody, table.budget tfoot{ display:table !important; width:100%; }
+    table.budget thead{ display:table-header-group !important; }
+    table.budget tfoot{ display:table-footer-group !important; }
+    table.budget tbody{ display:table-row-group !important; }
+    table.budget tr{ display:table-row !important; }
+    table.budget td, table.budget th{ display:table-cell !important; }
+    table.budget td::before{ content:none !important; }
+    table.budget td{ padding:4px 6px; }
+    table.budget tr{ break-inside:avoid; }
+    input.cell-input, input.txt{
+      border:none !important; background:transparent !important; padding:0 2px !important;
+      color:#000 !important; box-shadow:none !important; -webkit-appearance:none; appearance:none;
+    }
+    input.cell-input{ text-align:right; }
+    .bar-wrap{ display:none; }
+    main{ padding:0 24px 24px; }
+    footer{ break-inside:avoid; }
+    .invoice-card{ border:1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+
+<div id="lock-screen">
+  <div class="lock-card" id="lock-card">
+    <p class="wordmark">Urban Dwell Atlanta</p>
+    <h2>Pine Brook Ledger</h2>
+    <p class="sub">Enter password to continue</p>
+    <input type="password" id="lock-input" placeholder="PASSWORD" autocomplete="off" autofocus>
+    <button id="lock-submit">Unlock</button>
+    <div class="lock-error" id="lock-error"></div>
+  </div>
+</div>
+
+<div id="app">
+<header class="masthead">
+  <p class="wordmark">Urban Dwell Atlanta</p>
+  <h1>5735 Pine Brook Road</h1>
+  <p class="subtitle">Atlanta, GA 30328 · Luxury MCM Addition + Remodel · Viceroy Partners LLC (fund source)</p>
+  <div class="badge-row">
+    <span class="badge">SOW v3 · $513,907</span>
+    <span class="badge">Invoice UDA-2026-0005</span>
+    <span class="badge">Self-Perform GC</span>
+  </div>
+</header>
+
+<div class="kpi-strip">
+  <div class="kpi lead"><div class="kpi-label">Total Budget</div><div class="kpi-value" id="kpi-budget">—</div></div>
+  <div class="kpi"><div class="kpi-label">Total Actual</div><div class="kpi-value" id="kpi-actual">—</div></div>
+  <div class="kpi"><div class="kpi-label">Remaining</div><div class="kpi-value green" id="kpi-remaining">—</div></div>
+  <div class="kpi"><div class="kpi-label">Payments In</div><div class="kpi-value" id="kpi-payments">—</div></div>
+  <div class="kpi"><div class="kpi-label">Balance Due</div><div class="kpi-value red" id="kpi-balance">—</div></div>
+  <div class="kpi"><div class="kpi-label">% Complete</div><div class="kpi-value" id="kpi-complete">—</div></div>
+</div>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-panel="panel-budget">Budget Tracker</button>
+  <button class="tab-btn" data-panel="panel-payments">Payment Ledger</button>
+  <button class="tab-btn" data-panel="panel-invoice">Invoice</button>
+  <button class="pdf-btn" id="download-pdf-btn">⬇ Download PDF</button>
+</nav>
+
+<main>
+
+  <p class="print-meta" id="print-timestamp"></p>
+
+  <section class="panel active" id="panel-budget">
+    <h2 class="print-only">Budget Tracker</h2>
+    <div class="note">Budget column = signed Scope of Work v3 ($513,907), locked. <strong>Actual</strong> = true cost incurred/contracted. <strong>Spent</strong> = cash actually paid out. Status auto-derives from Actual vs Budget. Edits save automatically.</div>
+    <div id="budget-sections"></div>
+  </section>
+
+  <section class="panel" id="panel-payments">
+    <h2 class="print-only">Payment Ledger</h2>
+    <div class="note">Draws received from Viceroy Partners LLC. Running balance updates automatically as you add rows.</div>
+    <div class="ledger-toolbar"><button class="add-btn" id="add-payment">+ Add Payment</button></div>
+    <table class="budget" id="payment-table">
+      <thead>
+        <tr><th>Date</th><th>Description</th><th>Method</th><th class="num">Amount ($)</th><th class="num">Running Balance ($)</th><th></th></tr>
+      </thead>
+      <tbody id="payment-body"></tbody>
+    </table>
+  </section>
+
+  <section class="panel" id="panel-invoice">
+    <h2 class="print-only">Invoice</h2>
+    <div class="invoice-card">
+      <div class="invoice-head">
+        <div class="who">Urban Dwell Atlanta<br><span style="font-family:var(--sans);font-size:11px;color:var(--ink-soft);">Design. Build. Deliver.</span></div>
+        <div class="num">Invoice<strong>UDA-2026-0005</strong></div>
+      </div>
+      <div class="info-grid">
+        <div><div class="k">Project</div>5735 Pine Brook Rd, Atlanta, GA 30328</div>
+        <div><div class="k">Owner / Fund Source</div>Viceroy Partners LLC (VTI Growth Inc.)</div>
+        <div><div class="k">Contractor</div>Urban Dwell Atlanta (Vigor Tech Inc.)</div>
+        <div><div class="k">Payment Terms</div>Net 15</div>
+        <div><div class="k">Invoice Date</div><input class="txt" id="inv-date" placeholder="MM/DD/YYYY"></div>
+        <div><div class="k">Previously Billed ($)</div><input class="txt" id="inv-prev" placeholder="0" inputmode="numeric"></div>
+      </div>
+      <table class="sov">
+        <thead><tr><th>Schedule of Values</th><th>Contract Value</th><th>Work Completed</th><th>Previously Billed</th><th>This Draw</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Reno Budget (SOW v3)</td>
+            <td id="sov-contract">—</td>
+            <td id="sov-pct">—</td>
+            <td id="sov-prev">—</td>
+            <td id="sov-draw">—</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="total-due"><div class="lbl">Total Due This Invoice</div><div class="amt" id="sov-total">—</div></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>Pine Brook Project Ledger · Urban Dwell Atlanta · Auto-saves to this device</footer>
+</div>
+
+<script>
+const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
+const fmtPct = n => (n*100).toFixed(1) + '%';
+
+const ITEMS = [
+ {code:"SC1",trade:"Soft Costs",desc:"Permits — for building and MEPs",budget:2010},
+ {code:"SC2",trade:"Soft Costs",desc:"Architectural Fees/Drawings — plans, survey, structural plans",budget:8300},
+ {code:"SC3",trade:"Soft Costs",desc:"Survey",budget:3500},
+ {code:"DM1",trade:"Demolition",desc:"Demolition — dumpsters, demo interior walls/ceilings for larger windows and entry door",budget:19500},
+ {code:"DM2",trade:"Demolition",desc:"Dumpster — $475 per 30 yards for 30 days",budget:2900},
+ {code:"DM3",trade:"Demolition",desc:"Demolition — Exterior trim, fascia, brick, doors",budget:5700},
+ {code:"FD1",trade:"Foundation",desc:"Walls — Basement, Cellar — repair basement wall, waterproof",budget:6800},
+ {code:"EX1",trade:"Exterior",desc:"Framing — parapet system, large window/patio door framing, entry door + foyer window",budget:21500},
+ {code:"EX2",trade:"Exterior",desc:"Roof — new roof, drainage, parapet, GAF and TPO",budget:31000},
+ {code:"EX3",trade:"Exterior",desc:"Gutters, Downspouts — hidden gutters",budget:2800},
+ {code:"EX4",trade:"Exterior",desc:"Siding — PVC clad + cedar accent to blend with brick",budget:5600},
+ {code:"EX5",trade:"Exterior",desc:"Soffits — cedar soffits and fascia",budget:5300},
+ {code:"EX6",trade:"Exterior",desc:"Windows — all new, black custom aluminum throughout",budget:23500},
+ {code:"EX7",trade:"Exterior",desc:"Doors — pivot entry door, glass patio doors",budget:12200},
+ {code:"EX8",trade:"Exterior",desc:"Insulation — spray foam rafters, R19 outer walls",budget:7300},
+ {code:"EX9",trade:"Exterior",desc:"Paint (Exterior)",budget:6500},
+ {code:"EX10",trade:"Exterior",desc:"Porch/Deck — rebuild deck along rear of home",budget:10300},
+ {code:"IN1",trade:"Interior",desc:"Basement — Drywall",budget:4500},
+ {code:"IN2",trade:"Interior",desc:"Basement — Bar/Cabinets/Countertops",budget:6500},
+ {code:"IN3",trade:"Interior",desc:"Basement — Wellness/Gym",budget:3500},
+ {code:"IN4",trade:"Interior",desc:"Basement — Finish (bathroom, media room, wellness, sauna)",budget:4500},
+ {code:"IN5",trade:"Interior",desc:"Basement — Floor",budget:4000},
+ {code:"IN6",trade:"Interior",desc:"Framing — interior walls, floating ceilings, new rooms, cathedral ceilings",budget:24000},
+ {code:"IN7",trade:"Interior",desc:"Carpentry — builtins, closets",budget:5800},
+ {code:"IN8",trade:"Interior",desc:"Moldings/Trim/Finish Carpentry",budget:6200},
+ {code:"IN9",trade:"Interior",desc:"Stair — basement stairs, new system, handrails",budget:3577},
+ {code:"IN10",trade:"Interior",desc:"Drywall, Wallboard, Tape — throughout",budget:20000},
+ {code:"IN11",trade:"Interior",desc:"Paint (Interior) — throughout + wallpaper",budget:13800},
+ {code:"IN12",trade:"Interior",desc:"Finishes — trim, finishes",budget:4700},
+ {code:"IN13",trade:"Interior",desc:"Floors — white oak throughout, basement polished concrete/tile",budget:20500},
+ {code:"IN14",trade:"Interior",desc:"Doors (Interior) — all new wood, MCM design, imported",budget:4000},
+ {code:"IN15",trade:"Interior",desc:"Family/Living/Dining — carpentry, builtin, indirect lighting",budget:5800},
+ {code:"IN16",trade:"Interior",desc:"Bedroom — Fireplace/Trim, primary bedroom",budget:3500},
+ {code:"IN17",trade:"Interior",desc:"Bedroom — Built-ins/Lighting/Shelving",budget:4700},
+ {code:"IN18",trade:"Interior",desc:"Bedroom — Closet Built-outs",budget:6800},
+ {code:"IN19",trade:"Interior",desc:"Kitchen — Cabinetry, custom",budget:17800},
+ {code:"IN20",trade:"Interior",desc:"Kitchen — Countertop, quartzite",budget:9800},
+ {code:"IN21",trade:"Interior",desc:"Kitchen — Backsplash tile",budget:4300},
+ {code:"IN22",trade:"Interior",desc:"Kitchen — Fixtures, faucets, pot fillers, lighting",budget:6500},
+ {code:"IN23",trade:"Interior",desc:"Bath — Mirrors/Lights",budget:3000},
+ {code:"IN24",trade:"Interior",desc:"Bath — Vanity, primary 72\" floating",budget:5500},
+ {code:"IN25",trade:"Interior",desc:"Bath — Fixtures",budget:1500},
+ {code:"IN26",trade:"Interior",desc:"Bath — Toilet, one-piece, install",budget:2500},
+ {code:"IN27",trade:"Interior",desc:"Bath — Tub, stand-alone",budget:2300},
+ {code:"IN28",trade:"Interior",desc:"Bath — Faucet, all bathrooms + stand-alone",budget:2100},
+ {code:"IN29",trade:"Interior",desc:"Bath — Sink",budget:600},
+ {code:"IN30",trade:"Interior",desc:"Bath — Floor, tile + install, heated floors",budget:6000},
+ {code:"IN31",trade:"Interior",desc:"Bath — Wall Tile + install",budget:500},
+ {code:"IN32",trade:"Interior",desc:"Bath — Shower, glass",budget:4600},
+ {code:"MEP1",trade:"Services — MEP",desc:"HVAC — 5 ton, zoned, all new ducts",budget:16100},
+ {code:"MEP2",trade:"Services — MEP",desc:"Electric — complete, lights/panel, rough+finish",budget:16000},
+ {code:"MEP3",trade:"Services — MEP",desc:"Plumbing — complete overhaul, all baths, exterior faucets, laundry, kitchen",budget:16000},
+ {code:"MEP4",trade:"Services — MEP",desc:"Hot Water Heater — 80gal or tankless",budget:1400},
+ {code:"MEP5",trade:"Services — MEP",desc:"Fire Alarm — smoke + CO detectors",budget:780},
+ {code:"AP1",trade:"Appliances",desc:"Stove/Range — 42\"",budget:7200},
+ {code:"AP2",trade:"Appliances",desc:"Refrigerator + bev fridge, wine fridge",budget:9200},
+ {code:"AP3",trade:"Appliances",desc:"Vent Hood",budget:1500},
+ {code:"AP4",trade:"Appliances",desc:"Dishwasher",budget:1240},
+ {code:"AP5",trade:"Appliances",desc:"Clothes Washer + Dryer",budget:1400},
+ {code:"SW1",trade:"Site Work",desc:"Tree Removal",budget:5500},
+ {code:"SW2",trade:"Site Work",desc:"Landscaping/Sod/Lawn — sod, shrubs, rocks",budget:9500},
+ {code:"SW3",trade:"Site Work",desc:"Driveway/Gravel/Concrete/Pavers/Paving",budget:14000},
+ {code:"CO1",trade:"Contingency",desc:"Contingency",budget:26000},
+];
+
+const TOTAL_BUDGET = ITEMS.reduce((s,i)=>s+i.budget,0);
+
+// ---- default state: matches what's already logged in the Excel ledger ----
+const DEFAULT_STATE = {
+  actual: {DM1:5000, EX1:7500, IN6:7500, EX10:11890},
+  spent:  {DM1:5000, EX1:7500, IN6:7500, EX10:11890},
+  notes:  {EX10:"Labor $7,890 + material $4,000 — over budget, confirm scope with vendor"},
+  payments: [],
+  invoice: {date:"", prevBilled:0}
+};
+
+let STATE = null;
+const STORAGE_KEY = "pinebrook-ledger-state";
+
+async function loadState(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    STATE = res ? JSON.parse(res.value) : JSON.parse(JSON.stringify(DEFAULT_STATE));
+  }catch(e){
+    STATE = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  }
+  if(!STATE.actual) STATE.actual = {};
+  if(!STATE.spent) STATE.spent = {};
+  if(!STATE.notes) STATE.notes = {};
+  if(!STATE.payments) STATE.payments = [];
+  if(!STATE.invoice) STATE.invoice = {date:"",prevBilled:0};
+}
+
+let saveTimer = null;
+function saveState(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async ()=>{
+    try{ await window.storage.set(STORAGE_KEY, JSON.stringify(STATE), false); }catch(e){}
+  }, 250);
+}
+
+function statusFor(actual, budget){
+  if(actual === 0) return {label:"Not Started", cls:"not-started"};
+  if(actual > budget) return {label:"Over Budget", cls:"over"};
+  if(actual === budget) return {label:"Complete", cls:"complete"};
+  return {label:"In Progress", cls:"in-progress"};
+}
+
+function renderBudget(){
+  const container = document.getElementById('budget-sections');
+  container.innerHTML = '';
+  const trades = [...new Set(ITEMS.map(i=>i.trade))];
+
+  trades.forEach(trade=>{
+    const rows = ITEMS.filter(i=>i.trade===trade);
+    const tradeBudget = rows.reduce((s,i)=>s+i.budget,0);
+    const tradeActual = rows.reduce((s,i)=>s+(STATE.actual[i.code]||0),0);
+
+    const band = document.createElement('div');
+    band.className = 'section-band';
+    band.innerHTML = `<span>${trade}</span><span class="sub">${fmt(tradeActual)} / ${fmt(tradeBudget)} <span class="chev">▾</span></span>`;
+
+    const table = document.createElement('table');
+    table.className = 'budget';
+    table.dataset.trade = trade;
+    table.innerHTML = `
+      <thead><tr>
+        <th>Code</th><th>Description</th>
+        <th class="num">Budget</th><th class="num">Actual</th><th class="num">Spent</th>
+        <th class="num">Variance</th><th class="num">% Used</th><th>Status</th><th>Notes</th>
+      </tr></thead><tbody></tbody>`;
+    const tbody = table.querySelector('tbody');
+
+    rows.forEach(item=>{
+      const actual = STATE.actual[item.code] || 0;
+      const spent = STATE.spent[item.code] || 0;
+      const variance = item.budget - actual;
+      const pct = item.budget ? actual/item.budget : 0;
+      const st = statusFor(actual, item.budget);
+      const note = STATE.notes[item.code] || '';
+      const tr = document.createElement('tr');
+      tr.dataset.code = item.code;
+      tr.innerHTML = `
+        <td data-label="Code"><span class="code">${item.code}</span></td>
+        <td data-label="Description"><span class="desc">${item.desc}</span></td>
+        <td data-label="Budget" class="num">${fmt(item.budget)}</td>
+        <td data-label="Actual" class="num"><input class="cell-input actual-input" data-code="${item.code}" type="text" inputmode="decimal" autocomplete="off" value="${actual}"></td>
+        <td data-label="Spent" class="num"><input class="cell-input spent-input" data-code="${item.code}" type="text" inputmode="decimal" autocomplete="off" value="${spent}"></td>
+        <td data-label="Variance" class="num variance-val">${fmt(variance)}</td>
+        <td data-label="% Used" class="num pct-val">${fmtPct(pct)}<span class="bar-wrap"><span class="bar-fill" style="width:${Math.min(pct*100,100)}%"></span></span></td>
+        <td data-label="Status" class="status-val"><span class="pill ${st.cls}">${st.label}</span></td>
+        <td data-label="Notes"><input class="txt note-input" data-code="${item.code}" type="text" autocomplete="off" placeholder="vendor, draw status…" value="${note.replace(/"/g,'&quot;')}"></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const tfoot = document.createElement('tfoot');
+    const subBudget = tradeBudget, subActual = tradeActual, subSpent = rows.reduce((s,i)=>s+(STATE.spent[i.code]||0),0);
+    tfoot.innerHTML = `<tr>
+      <td colspan="2">Subtotal — ${trade}</td>
+      <td class="num sub-budget">${fmt(subBudget)}</td>
+      <td class="num sub-actual">${fmt(subActual)}</td>
+      <td class="num sub-spent">${fmt(subSpent)}</td>
+      <td class="num sub-variance">${fmt(subBudget-subActual)}</td>
+      <td class="num sub-pct">${fmtPct(subBudget?subActual/subBudget:0)}</td>
+      <td></td>
+      <td></td>
+    </tr>`;
+    table.appendChild(tfoot);
+
+    const scrollWrap = document.createElement('div');
+    scrollWrap.className = 'table-scroll';
+    scrollWrap.appendChild(table);
+
+    band.addEventListener('click', ()=>{
+      band.classList.toggle('collapsed');
+      scrollWrap.style.display = band.classList.contains('collapsed') ? 'none' : 'block';
+    });
+
+    container.appendChild(band);
+    container.appendChild(scrollWrap);
+  });
+
+  // wire inputs — update STATE + targeted DOM only, never rebuild the table (would steal focus mid-keystroke)
+  container.querySelectorAll('.actual-input').forEach(inp=>{
+    inp.addEventListener('input', e=>{
+      const code = e.target.dataset.code;
+      STATE.actual[code] = parseFloat(e.target.value)||0;
+      handleLineItemEdit(code);
+    });
+  });
+  container.querySelectorAll('.spent-input').forEach(inp=>{
+    inp.addEventListener('input', e=>{
+      const code = e.target.dataset.code;
+      STATE.spent[code] = parseFloat(e.target.value)||0;
+      handleLineItemEdit(code);
+    });
+  });
+  container.querySelectorAll('.note-input').forEach(inp=>{
+    inp.addEventListener('input', e=>{
+      STATE.notes[e.target.dataset.code] = e.target.value;
+      saveState();
+    });
+  });
+}
+
+function handleLineItemEdit(code){
+  const item = ITEMS.find(i=>i.code===code);
+  const tr = document.querySelector(`tr[data-code="${code}"]`);
+  if(tr){
+    const actual = STATE.actual[code] || 0;
+    const variance = item.budget - actual;
+    const pct = item.budget ? actual/item.budget : 0;
+    const st = statusFor(actual, item.budget);
+    tr.querySelector('.variance-val').textContent = fmt(variance);
+    tr.querySelector('.pct-val').innerHTML = `${fmtPct(pct)}<span class="bar-wrap"><span class="bar-fill" style="width:${Math.min(pct*100,100)}%"></span></span>`;
+    tr.querySelector('.status-val').innerHTML = `<span class="pill ${st.cls}">${st.label}</span>`;
+  }
+  const table = document.querySelector(`table.budget[data-trade="${item.trade}"]`);
+  if(table){
+    const rows = ITEMS.filter(i=>i.trade===item.trade);
+    const subBudget = rows.reduce((s,i)=>s+i.budget,0);
+    const subActual = rows.reduce((s,i)=>s+(STATE.actual[i.code]||0),0);
+    const subSpent = rows.reduce((s,i)=>s+(STATE.spent[i.code]||0),0);
+    table.querySelector('.sub-actual').textContent = fmt(subActual);
+    table.querySelector('.sub-spent').textContent = fmt(subSpent);
+    table.querySelector('.sub-variance').textContent = fmt(subBudget-subActual);
+    table.querySelector('.sub-pct').textContent = fmtPct(subBudget?subActual/subBudget:0);
+  }
+  const band = table ? table.previousElementSibling : null;
+  if(band && band.classList.contains('section-band')){
+    const rows = ITEMS.filter(i=>i.trade===item.trade);
+    const tradeBudget = rows.reduce((s,i)=>s+i.budget,0);
+    const tradeActual = rows.reduce((s,i)=>s+(STATE.actual[i.code]||0),0);
+    band.querySelector('.sub').innerHTML = `${fmt(tradeActual)} / ${fmt(tradeBudget)} <span class="chev">▾</span>`;
+  }
+  renderKPIs();
+  saveState();
+}
+
+function renderKPIs(){
+  const totalActual = Object.values(STATE.actual).reduce((s,v)=>s+(v||0),0);
+  const totalSpent = Object.values(STATE.spent).reduce((s,v)=>s+(v||0),0);
+  const totalPayments = STATE.payments.reduce((s,p)=>s+(parseFloat(p.amount)||0),0);
+  const balanceDue = totalActual - totalSpent;
+  const pctComplete = TOTAL_BUDGET ? totalActual/TOTAL_BUDGET : 0;
+
+  document.getElementById('kpi-budget').textContent = fmt(TOTAL_BUDGET);
+  document.getElementById('kpi-actual').textContent = fmt(totalActual);
+  document.getElementById('kpi-remaining').textContent = fmt(TOTAL_BUDGET-totalActual);
+  document.getElementById('kpi-payments').textContent = fmt(totalPayments);
+  document.getElementById('kpi-balance').textContent = fmt(balanceDue);
+  document.getElementById('kpi-complete').textContent = fmtPct(pctComplete);
+}
+
+function renderPayments(){
+  const body = document.getElementById('payment-body');
+  body.innerHTML = '';
+  let running = 0;
+  STATE.payments.forEach((p,idx)=>{
+    running += parseFloat(p.amount)||0;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td data-label="Date"><input class="txt" data-idx="${idx}" data-field="date" value="${p.date||''}" placeholder="MM/DD/YYYY"></td>
+      <td data-label="Description"><input class="txt" data-idx="${idx}" data-field="desc" value="${p.desc||''}" placeholder="Draw 1 — Demo + Foundation"></td>
+      <td data-label="Method"><input class="txt" data-idx="${idx}" data-field="method" value="${p.method||''}" placeholder="Wire"></td>
+      <td data-label="Amount" class="num"><input class="cell-input" data-idx="${idx}" data-field="amount" type="text" inputmode="decimal" autocomplete="off" value="${p.amount||0}"></td>
+      <td data-label="Running Balance" class="num running-balance-val">${fmt(running)}</td>
+      <td><button class="del-btn" data-idx="${idx}">Remove</button></td>
+    `;
+    body.appendChild(tr);
+  });
+  body.querySelectorAll('input[data-field="amount"]').forEach(inp=>{
+    inp.addEventListener('input', e=>{
+      const idx = e.target.dataset.idx;
+      STATE.payments[idx].amount = parseFloat(e.target.value)||0;
+      recalcPaymentBalances();
+      renderKPIs();
+      saveState();
+    });
+  });
+  body.querySelectorAll('input[data-field="date"], input[data-field="desc"], input[data-field="method"]').forEach(inp=>{
+    inp.addEventListener('input', e=>{
+      const idx = e.target.dataset.idx, field = e.target.dataset.field;
+      STATE.payments[idx][field] = e.target.value;
+      saveState();
+    });
+  });
+  body.querySelectorAll('.del-btn').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      STATE.payments.splice(e.target.dataset.idx,1);
+      saveState(); renderAll();
+    });
+  });
+}
+
+function recalcPaymentBalances(){
+  const rows = document.querySelectorAll('#payment-body tr');
+  let running = 0;
+  rows.forEach((tr, idx)=>{
+    running += parseFloat(STATE.payments[idx].amount)||0;
+    tr.querySelector('.running-balance-val').textContent = fmt(running);
+  });
+}
+
+function renderInvoice(){
+  const totalActual = Object.values(STATE.actual).reduce((s,v)=>s+(v||0),0);
+  const pct = TOTAL_BUDGET ? totalActual/TOTAL_BUDGET : 0;
+  const prevBilled = STATE.invoice.prevBilled || 0;
+  const thisDraw = Math.max(TOTAL_BUDGET*pct - prevBilled, 0);
+
+  document.getElementById('inv-date').value = STATE.invoice.date || '';
+  document.getElementById('inv-prev').value = prevBilled || '';
+  document.getElementById('sov-contract').textContent = fmt(TOTAL_BUDGET);
+  document.getElementById('sov-pct').textContent = fmtPct(pct);
+  document.getElementById('sov-prev').textContent = fmt(prevBilled);
+  document.getElementById('sov-draw').textContent = fmt(thisDraw);
+  document.getElementById('sov-total').textContent = fmt(thisDraw);
+}
+
+function renderAll(){
+  renderKPIs();
+  renderBudget();
+  renderPayments();
+  renderInvoice();
+}
+
+document.getElementById('add-payment').addEventListener('click', ()=>{
+  STATE.payments.push({date:'',desc:'',method:'',amount:0});
+  saveState(); renderAll();
+});
+document.getElementById('inv-date').addEventListener('input', e=>{ STATE.invoice.date = e.target.value; saveState(); });
+document.getElementById('inv-prev').addEventListener('input', e=>{ STATE.invoice.prevBilled = parseFloat(e.target.value)||0; saveState(); renderInvoice(); });
+
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.panel).classList.add('active');
+  });
+});
+
+document.getElementById('download-pdf-btn').addEventListener('click', ()=>{
+  const now = new Date();
+  document.getElementById('print-timestamp').textContent =
+    'Generated ' + now.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}) +
+    ' at ' + now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  window.print();
+});
+
+window.addEventListener('beforeprint', ()=>{
+  document.querySelectorAll('input.actual-input, input.spent-input, input[data-field="amount"]').forEach(inp=>{
+    inp.dataset.rawValue = inp.value;
+    inp.value = fmt(parseFloat(inp.value)||0);
+  });
+});
+window.addEventListener('afterprint', ()=>{
+  document.querySelectorAll('input.actual-input, input.spent-input, input[data-field="amount"]').forEach(inp=>{
+    if(inp.dataset.rawValue !== undefined) inp.value = inp.dataset.rawValue;
+  });
+});
+
+(async function init(){
+  await loadState();
+  renderAll();
+})();
+
+// ---- password gate ----
+const SITE_PASSWORD = "PineBrook2026";
+const lockScreen = document.getElementById('lock-screen');
+const lockCard = document.getElementById('lock-card');
+const lockInput = document.getElementById('lock-input');
+const lockError = document.getElementById('lock-error');
+const appEl = document.getElementById('app');
+
+function tryUnlock(){
+  if(lockInput.value === SITE_PASSWORD){
+    lockScreen.style.display = 'none';
+    appEl.style.display = 'block';
+  }else{
+    lockError.textContent = 'Incorrect password — try again.';
+    lockCard.classList.remove('shake'); void lockCard.offsetWidth; lockCard.classList.add('shake');
+    lockInput.value = ''; lockInput.focus();
+  }
+}
+document.getElementById('lock-submit').addEventListener('click', tryUnlock);
+lockInput.addEventListener('keydown', e=>{ if(e.key==='Enter') tryUnlock(); });
+window.addEventListener('load', ()=> lockInput.focus());
+</script>
+</body>
+</html>
